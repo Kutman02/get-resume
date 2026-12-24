@@ -1,0 +1,65 @@
+/* Лист резюме на экране. Внешний вид самого документа задают шаблоны в src/document. */
+.sheet {
+  position: relative;
+  overflow: hidden;
+  transform-origin: top left;
+  background: #fff;
+  box-shadow: var(--shadow-paper);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.sheet-box {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  box-sizing: border-box;
+  border: 0 solid;
+}
+
+.sheet-text {
+  min-width: 0;
+}
+
+.sheet-photo {
+  display: block;
+  flex-shrink: 0;
+  object-fit: cover;
+}
+
+.sheet-backdrop {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+}
+
+.sheet-gap {
+  position: absolute;
+  left: 0;
+  right: 0;
+  background: var(--color-desk);
+}
+
+/* Серый пример на незаполненных местах. */
+.sheet [data-example] {
+  opacity: 0.36;
+}
+
+.sheet[data-interactive] [data-section] {
+  cursor: pointer;
+  transition:
+    background-color 0.15s,
+    box-shadow 0.15s;
+}
+
+.sheet[data-interactive] [data-section]:hover {
+  box-shadow: 0 0 0 5pt rgb(11 85 99 / 0.08);
+  background-color: rgb(11 85 99 / 0.08);
+}
+
+/* Открытый раздел выделен маркером, как строка в бумажном черновике. */
+.sheet [data-section][data-active] {
+  box-shadow: 0 0 0 5pt rgb(255 225 77 / 0.42);
+  background-color: rgb(255 225 77 / 0.42);
+}

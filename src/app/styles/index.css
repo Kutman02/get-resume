@@ -1,0 +1,80 @@
+@import "tailwindcss";
+@import "@fontsource-variable/golos-text/wght.css";
+@import "./sheet.css";
+
+/*
+ * Палитра приложения. Тёмная «рамка» держит навигацию, маркер показывает, где человек находится,
+ * белый лист остаётся самым ярким местом на экране. Тень есть только у бумаги.
+ */
+@theme {
+  --font-sans: "Golos Text Variable", system-ui, sans-serif;
+
+  --color-frame: #0b3a44;
+  --color-frame-raised: #17505c;
+  --color-frame-text: #c4d8dc;
+  --color-marker: #ffe14d;
+  --color-desk: #dfe6e8;
+  --color-panel: #ffffff;
+  --color-field: #f2f5f6;
+  --color-line: #ccd7da;
+  --color-ink: #14262b;
+  --color-muted: #54676d;
+  --color-primary: #0b5563;
+  --color-primary-strong: #084450;
+  --color-danger: #b3261e;
+
+  --shadow-paper: 0 1px 2px rgb(11 58 68 / 0.16), 0 10px 28px -8px rgb(11 58 68 / 0.28);
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background: var(--color-desk);
+    color: var(--color-ink);
+    font-size: 14px;
+    line-height: 20px;
+    overscroll-behavior: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button:not(:disabled),
+  summary,
+  select {
+    cursor: pointer;
+  }
+
+  /* Своя стрелка: у браузеров она разная и прижата к самому краю. */
+  select {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%2354676d' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+    background-position: right 0.5rem center;
+    background-repeat: no-repeat;
+    text-overflow: ellipsis;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
+  .on-frame :focus-visible {
+    outline-color: var(--color-marker);
+  }
+
+  dialog::backdrop {
+    background: rgb(11 58 68 / 0.5);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

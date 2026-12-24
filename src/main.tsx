@@ -1,23 +1,16 @@
-import React from "react";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import "./styles/index.css";
-import App from "./App.js";
-import { BrowserRouter } from "react-router-dom";
-import { ResumeProvider } from "./context/ResumeContext";
+import { App } from "./app/App";
+import "./app/styles/index.css";
+import { installDocumentFonts } from "./document";
 
-const rootElement = document.getElementById("root");
+const root = document.getElementById("root");
+if (!root) throw new Error("В index.html нет элемента #root");
 
-if (!rootElement) {
-  throw new Error("Root element not found");
-}
+installDocumentFonts();
 
-createRoot(rootElement).render(
+createRoot(root).render(
   <StrictMode>
-    <BrowserRouter>
-      <ResumeProvider>
-        <App />
-      </ResumeProvider>
-    </BrowserRouter>
-  </StrictMode>
+    <App />
+  </StrictMode>,
 );

@@ -17,13 +17,13 @@
 После первого открытия работает без интернета и устанавливается на телефон или компьютер.
 
 - Сайт: [gene-resume.vercel.app](https://gene-resume.vercel.app/)
-- Код: [github.com/Kutman02/geneResume](https://github.com/Kutman02/geneResume)
+- Код: [github.com/Kutman02/get-resume](https://github.com/Kutman02/get-resume)
 
 ## Запуск
 
 ```bash
-git clone https://github.com/Kutman02/geneResume.git
-cd geneResume
+git clone https://github.com/Kutman02/get-resume.git
+cd get-resume
 npm install
 npm run dev        # разработка
 npm run typecheck  # проверка типов

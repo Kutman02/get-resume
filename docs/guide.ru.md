@@ -2,7 +2,7 @@
 
 Кыргызча: [guide.ky.md](guide.ky.md)
 
-Откройте [gene-resume.vercel.app](https://gene-resume.vercel.app/). Регистрация не нужна.
+Откройте [get-resume-nu.vercel.app](https://get-resume-nu.vercel.app/). Регистрация не нужна.
 Язык приложения переключается справа вверху: «Кыргызча» или «Русский».
 
 ## 1. Напишите, кем хотите работать

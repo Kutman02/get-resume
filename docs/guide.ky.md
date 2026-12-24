@@ -2,7 +2,7 @@
 
 На русском: [guide.ru.md](guide.ru.md)
 
-[gene-resume.vercel.app](https://gene-resume.vercel.app/) дарегин ачыңыз. Катталуунун кереги жок.
+[get-resume-nu.vercel.app](https://get-resume-nu.vercel.app/) дарегин ачыңыз. Катталуунун кереги жок.
 Тиркеменин тили жогорку оң жакта которулат: «Кыргызча» же «Русский».
 
 ## 1. Ким болуп иштегиңиз келгенин жазыңыз

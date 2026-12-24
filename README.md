@@ -110,4 +110,4 @@ React 19, TypeScript, Vite, Tailwind CSS 4, zod, @react-pdf/renderer, docx, dnd-
 
 ## Лицензия
 
-MIT: можно свободно использовать, менять и распространять.
+[MIT](LICENSE): можно свободно использовать, менять и распространять.

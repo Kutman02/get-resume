@@ -1,31 +1,57 @@
-import { createExperience, type ExperienceItem } from "@/entities/resume";
-import { findProfession } from "@/features/suggestions";
-import { Checkbox, TextField, YearMonthField } from "@/shared/ui";
+import {
+  createExperience,
+  formatMonths,
+  getItemMonths,
+  getTotalMonths,
+  type ExperienceItem,
+} from "@/entities/resume";
+import {
+  findProfession,
+  getSuggestionLanguage,
+  searchCities,
+  searchPositions,
+} from "@/features/suggestions";
+import type { AppLanguage } from "@/shared/i18n";
+import { Checkbox, Combobox, TextField, YearMonthField } from "@/shared/ui";
 import { DescriptionField } from "../components/DescriptionField";
 import { ItemList } from "../components/ItemList";
 import { useEditor } from "../EditorContext";
 import { useListField } from "../useListField";
+import { sectionText } from "./messages";
+
+const describeItem = (item: ExperienceItem) =>
+  [item.position && item.company, formatMonths(getItemMonths(item))].filter(Boolean).join(", ");
 
 export function ExperienceSection() {
+  const t = sectionText().experience;
   const { resume } = useEditor();
   const field = useListField(
     (current) => current.experience,
     (current, experience) => ({ ...current, experience }),
   );
+  const total = formatMonths(getTotalMonths(resume));
 
   return (
-    <ItemList
-      field={field}
-      createItem={createExperience}
-      addLabel="Добавить место работы"
-      emptyHint="Начните с последнего места работы. Подойдут и подработка, и практика. Если опыта пока нет, пропустите этот раздел."
-      removedMessage="Место работы удалено"
-      getTitle={(item) => item.position || item.company}
-      getSubtitle={(item) => (item.position ? item.company : "")}
-      renderForm={(item, change) => (
-        <ExperienceForm item={item} change={change} targetPosition={resume.contacts.position} />
-      )}
-    />
+    <>
+      <ItemList
+        field={field}
+        createItem={createExperience}
+        addLabel={t.add}
+        emptyHint={t.empty}
+        removedMessage={t.removed}
+        getTitle={(item) => item.position || item.company}
+        getSubtitle={describeItem}
+        renderForm={(item, change) => (
+          <ExperienceForm
+            item={item}
+            change={change}
+            targetPosition={resume.contacts.position}
+            language={getSuggestionLanguage(resume.design.language)}
+          />
+        )}
+      />
+      {total && <p className="mt-3 text-[13px] text-muted">{t.total(total)}</p>}
+    </>
   );
 }
 
@@ -33,47 +59,56 @@ interface ExperienceFormProps {
   item: ExperienceItem;
   change: (patch: Partial<ExperienceItem>) => void;
   targetPosition: string;
+  /** На каком языке подсказывать. */
+  language: AppLanguage;
 }
 
-function ExperienceForm({ item, change, targetPosition }: ExperienceFormProps) {
+function ExperienceForm({ item, change, targetPosition, language }: ExperienceFormProps) {
+  const t = sectionText().experience;
   // Подсказки берём по должности из этой записи: раньше человек мог работать в другой сфере.
-  const profession = findProfession(item.position || targetPosition);
+  const profession = findProfession(item.position || targetPosition)[language];
   return (
-    <div className="space-y-4">
-      <TextField
-        label="Должность"
+    <div className="space-y-2.5">
+      <Combobox
+        label={t.position}
+        getOptions={(text) => searchPositions(text, language)}
         value={item.position}
         onChange={(position) => change({ position })}
       />
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-[3fr_2fr] gap-3">
         <TextField
-          label="Где работали"
+          label={t.company}
           placeholder={profession.workplace}
           value={item.company}
           onChange={(company) => change({ company })}
         />
-        <TextField label="Город" value={item.city} onChange={(city) => change({ city })} />
+        <Combobox
+          label={t.city}
+          getOptions={(text) => searchCities(text, language)}
+          value={item.city}
+          onChange={(city) => change({ city })}
+        />
       </div>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-x-3 gap-y-2.5 sm:grid-cols-2">
         <YearMonthField
-          label="Начало"
+          label={t.start}
           value={item.start}
           onChange={(start) => change({ start })}
         />
         <YearMonthField
-          label="Окончание"
+          label={t.end}
           disabled={item.isCurrent}
           value={item.isCurrent ? "" : item.end}
           onChange={(end) => change({ end })}
         />
       </div>
       <Checkbox
-        label="Работаю здесь сейчас"
+        label={t.isCurrent}
         checked={item.isCurrent}
         onChange={(isCurrent) => change({ isCurrent })}
       />
       <DescriptionField
-        label="Что делали и чего добились"
+        label={t.description}
         suggestions={profession.duties}
         value={item.description}
         onChange={(description) => change({ description })}

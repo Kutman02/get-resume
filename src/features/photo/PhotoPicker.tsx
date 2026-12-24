@@ -1,6 +1,6 @@
 import { Camera } from "lucide-react";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
-import { Button } from "@/shared/ui";
+import { photoText } from "./messages";
 
 const CropDialog = lazy(() => import("./CropDialog"));
 
@@ -11,6 +11,7 @@ interface PhotoPickerProps {
 
 /** Выбор, обрезка и удаление фото. Файл не покидает устройство. */
 export function PhotoPicker({ photo, onChange }: PhotoPickerProps) {
+  const t = photoText();
   const inputRef = useRef<HTMLInputElement>(null);
   const [source, setSource] = useState<string | null>(null);
 
@@ -18,33 +19,33 @@ export function PhotoPicker({ photo, onChange }: PhotoPickerProps) {
     if (source) return () => URL.revokeObjectURL(source);
   }, [source]);
 
-  const choose = () => inputRef.current?.click();
-
   return (
-    <div className="flex items-center gap-4">
+    <div className="w-24 shrink-0">
       <button
         type="button"
-        aria-label={photo ? "Заменить фото" : "Добавить фото"}
-        className="flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-line bg-field text-muted transition-colors hover:border-primary hover:text-primary"
-        onClick={choose}
+        aria-label={photo ? t.replace : t.add}
+        title={photo ? t.replace : t.hint}
+        className="flex size-24 flex-col items-center justify-center gap-1 overflow-hidden rounded-lg border border-line bg-field text-[13px] text-muted transition-colors hover:border-primary hover:text-primary"
+        onClick={() => inputRef.current?.click()}
       >
         {photo ? (
-          <img src={photo} alt="Ваше фото" className="size-full object-cover" />
+          <img src={photo} alt={t.yourPhoto} className="size-full object-cover" />
         ) : (
-          <Camera size={24} aria-hidden />
+          <>
+            <Camera size={22} aria-hidden />
+            {t.photo}
+          </>
         )}
       </button>
-      <div>
-        <div className="flex flex-wrap gap-1.5">
-          <Button onClick={choose}>{photo ? "Заменить" : "Добавить фото"}</Button>
-          {photo && (
-            <Button variant="danger" onClick={() => onChange(null)}>
-              Убрать
-            </Button>
-          )}
-        </div>
-        <p className="mt-1.5 text-[13px] text-muted">По желанию. Лицо крупно, спокойный фон.</p>
-      </div>
+      {photo && (
+        <button
+          type="button"
+          className="mt-1 w-full rounded-md text-center text-[13px] text-danger hover:bg-danger/10 pointer-coarse:py-2"
+          onClick={() => onChange(null)}
+        >
+          {t.remove}
+        </button>
+      )}
       <input
         ref={inputRef}
         type="file"

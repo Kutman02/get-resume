@@ -2,15 +2,16 @@ import clsx from "clsx";
 import { X } from "lucide-react";
 import { useSyncExternalStore } from "react";
 import { IconButton } from "./IconButton";
+import { uiText } from "./messages";
 import { hideToast, toastStore } from "./toast";
 
-/** Место, где появляются сообщения. Подключается один раз в App. */
+/** Место, где появляются сообщения: над нижними кнопками, чтобы их не закрывать. Подключается один раз в App. */
 export function ToastHost() {
   const toast = useSyncExternalStore(toastStore.subscribe, toastStore.get);
   return (
     <div
       role="status"
-      className="on-frame pointer-events-none fixed inset-x-0 bottom-20 z-50 flex justify-center px-4 lg:bottom-6"
+      className="on-frame pointer-events-none fixed inset-x-0 bottom-28 z-50 flex justify-center px-4 lg:bottom-16"
     >
       {toast && (
         <div
@@ -33,7 +34,7 @@ export function ToastHost() {
               {toast.action.label}
             </button>
           )}
-          <IconButton icon={X} label="Закрыть" tone="onFrame" onClick={hideToast} />
+          <IconButton icon={X} label={uiText().close} tone="onFrame" onClick={hideToast} />
         </div>
       )}
     </div>

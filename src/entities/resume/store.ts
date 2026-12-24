@@ -1,89 +1,25 @@
-import { deleteResume, readAllResumes, watchOtherTabs, writeResume } from "./storage";
+import { createCollection } from "@/shared/lib/collection";
+import { readLegacyResumes } from "./legacy";
+import { resumeSchema } from "./schema";
 import type { Resume } from "./types";
 
+const MIGRATED_KEY = "get-resume:migrated";
+
+export function parseResume(raw: unknown): Resume | null {
+  const result = resumeSchema.safeParse(raw);
+  return result.success ? result.data : null;
+}
+
 /**
- * Резюме в памяти приложения. Любое изменение само сохраняется в браузере,
+ * Все резюме человека. Любое изменение само сохраняется в браузере,
  * поэтому кнопки «Сохранить» в интерфейсе нет.
  */
-export type SaveStatus = "saved" | "saving" | "failed";
-
-const SAVE_DELAY_MS = 250;
-
-const byNewest = (a: Resume, b: Resume) => b.updatedAt.localeCompare(a.updatedAt);
-
-let resumes: Resume[] = readAllResumes().sort(byNewest);
-let status: SaveStatus = "saved";
-let timer: number | undefined;
-const unsaved = new Set<string>();
-const listeners = new Set<() => void>();
-
-const notify = () => listeners.forEach((listener) => listener());
-
-function flush(): void {
-  window.clearTimeout(timer);
-  if (unsaved.size === 0) return;
-  try {
-    for (const id of unsaved) {
-      const resume = resumes.find((item) => item.id === id);
-      if (resume) writeResume(resume);
-      unsaved.delete(id);
-    }
-    status = "saved";
-  } catch {
-    status = "failed";
-  }
-  notify();
-}
-
-function scheduleSave(id: string): void {
-  unsaved.add(id);
-  status = "saving";
-  window.clearTimeout(timer);
-  timer = window.setTimeout(flush, SAVE_DELAY_MS);
-}
-
-// Вкладку закрыли или свернули раньше, чем сработала отложенная запись.
-window.addEventListener("pagehide", flush);
-document.addEventListener("visibilitychange", () => {
-  if (document.visibilityState === "hidden") flush();
+export const resumeStore = createCollection<Resume>({
+  prefix: "get-resume:item:",
+  parse: parseResume,
+  beforeLoad(write) {
+    if (localStorage.getItem(MIGRATED_KEY)) return;
+    readLegacyResumes().forEach(write);
+    localStorage.setItem(MIGRATED_KEY, "1");
+  },
 });
-
-watchOtherTabs((id, incoming) => {
-  if (unsaved.has(id)) return;
-  const others = resumes.filter((item) => item.id !== id);
-  resumes = (incoming ? [...others, incoming] : others).sort(byNewest);
-  notify();
-});
-
-export const resumeStore = {
-  subscribe(listener: () => void): () => void {
-    listeners.add(listener);
-    return () => listeners.delete(listener);
-  },
-  getAll: () => resumes,
-  getStatus: () => status,
-
-  add(...added: Resume[]): void {
-    resumes = [...added, ...resumes].sort(byNewest);
-    added.forEach((resume) => scheduleSave(resume.id));
-    notify();
-  },
-
-  update(id: string, change: (current: Resume) => Resume): void {
-    resumes = resumes.map((resume) => {
-      if (resume.id !== id) return resume;
-      const next = change(resume);
-      if (next === resume) return resume;
-      scheduleSave(id);
-      return { ...next, updatedAt: new Date().toISOString() };
-    });
-    notify();
-  },
-
-  remove(id: string): void {
-    resumes = resumes.filter((resume) => resume.id !== id);
-    unsaved.delete(id);
-    deleteResume(id);
-    notify();
-  },
-};

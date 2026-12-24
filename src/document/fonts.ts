@@ -12,12 +12,12 @@ import { FONTS } from "./theme";
  * как источник полных TTF; во всех трёх шрифтах есть русские и кыргызские буквы (Ң, Ө, Ү).
  */
 export const FONT_FILES = [
-  { family: FONTS.sans.family, weight: 400, src: sansRegular },
-  { family: FONTS.sans.family, weight: 700, src: sansBold },
-  { family: FONTS.serif.family, weight: 400, src: serifRegular },
-  { family: FONTS.serif.family, weight: 700, src: serifBold },
-  { family: FONTS.condensed.family, weight: 400, src: condensedRegular },
-  { family: FONTS.condensed.family, weight: 700, src: condensedBold },
+  { family: FONTS.sans, weight: 400, src: sansRegular },
+  { family: FONTS.sans, weight: 700, src: sansBold },
+  { family: FONTS.serif, weight: 400, src: serifRegular },
+  { family: FONTS.serif, weight: 700, src: serifBold },
+  { family: FONTS.condensed, weight: 400, src: condensedRegular },
+  { family: FONTS.condensed, weight: 700, src: condensedBold },
 ] as const;
 
 /** Подключает шрифты к странице. Браузер скачает только те, что реально показаны. */

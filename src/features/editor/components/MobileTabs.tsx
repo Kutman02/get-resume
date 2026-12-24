@@ -1,12 +1,15 @@
 import clsx from "clsx";
-import { Eye, Palette, PenLine } from "lucide-react";
+import { Eye, ListChecks, Palette, PenLine } from "lucide-react";
+import type { EditorTool } from "../EditorContext";
+import { editorText } from "../messages";
 
-export type MobileTab = "fill" | "design" | "preview";
+export type MobileTab = "fill" | "preview" | EditorTool;
 
 const TABS = [
-  { id: "fill", label: "Заполнить", icon: PenLine },
-  { id: "design", label: "Оформить", icon: Palette },
-  { id: "preview", label: "Посмотреть", icon: Eye },
+  { id: "fill", icon: PenLine },
+  { id: "design", icon: Palette },
+  { id: "check", icon: ListChecks },
+  { id: "preview", icon: Eye },
 ] as const;
 
 interface MobileTabsProps {
@@ -16,31 +19,32 @@ interface MobileTabsProps {
 
 /** Нижняя панель на телефоне и планшете. */
 export function MobileTabs({ active, onChange }: MobileTabsProps) {
+  const t = editorText();
   return (
     <nav
-      aria-label="Режим"
+      aria-label={t.mode}
       className="flex shrink-0 border-t border-line bg-panel pb-[env(safe-area-inset-bottom)] lg:hidden"
     >
-      {TABS.map(({ id, label, icon: Icon }) => (
+      {TABS.map(({ id, icon: Icon }) => (
         <button
           key={id}
           type="button"
           aria-current={active === id || undefined}
           className={clsx(
-            "flex h-14 flex-1 flex-col items-center justify-center gap-0.5 text-xs",
+            "flex h-13 flex-1 flex-col items-center justify-center gap-0.5 text-xs",
             active === id ? "font-semibold text-primary" : "text-muted",
           )}
           onClick={() => onChange(id)}
         >
           <span
             className={clsx(
-              "flex h-6 w-12 items-center justify-center rounded-full transition-colors",
+              "flex h-6 w-11 items-center justify-center rounded-full transition-colors",
               active === id && "bg-marker text-ink",
             )}
           >
             <Icon size={18} aria-hidden />
           </span>
-          {label}
+          {t.tabs[id]}
         </button>
       ))}
     </nav>

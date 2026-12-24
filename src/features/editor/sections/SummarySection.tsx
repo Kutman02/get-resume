@@ -1,25 +1,28 @@
-import { findProfession } from "@/features/suggestions";
+import { findProfession, getSuggestionLanguage } from "@/features/suggestions";
 import { Button, TextArea } from "@/shared/ui";
 import { useEditor } from "../EditorContext";
+import { sectionText } from "./messages";
 
 export function SummarySection() {
+  const t = sectionText().summary;
   const { resume, update } = useEditor();
   const setSummary = (summary: string) => update((current) => ({ ...current, summary }));
-  const example = findProfession(resume.contacts.position).summary;
+  const language = getSuggestionLanguage(resume.design.language);
+  const example = findProfession(resume.contacts.position)[language].summary;
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-3">
       <TextArea
-        label="Коротко о вас"
-        hint="Хватит 2–4 предложений: сколько лет опыта, что умеете лучше всего, что ищете."
-        rows={7}
+        label={t.label}
+        hint={t.hint}
+        rows={6}
         value={resume.summary}
         onChange={setSummary}
       />
       {!resume.summary.trim() && (
-        <div className="border-l-4 border-marker pl-4">
-          <p className="mb-3 text-muted">{example}</p>
-          <Button onClick={() => setSummary(example)}>Взять за основу и поправить</Button>
+        <div className="border-l-4 border-marker pl-3">
+          <p className="mb-2 text-muted">{example}</p>
+          <Button onClick={() => setSummary(example)}>{t.useExample}</Button>
         </div>
       )}
     </div>

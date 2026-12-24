@@ -9,7 +9,8 @@ import {
   type Resume,
   type SectionId,
 } from "@/entities/resume";
-import { findProfession } from "@/features/suggestions";
+import { findProfession, getSuggestionLanguage } from "@/features/suggestions";
+import { EXAMPLE_REACH, EXAMPLE_TEXTS } from "./exampleTexts";
 
 /**
  * Пустые места листа заполняем бледным примером под должность человека:
@@ -23,15 +24,10 @@ export interface ResumeWithExamples {
   examples: Set<string>;
 }
 
-const EXAMPLE_CONTACTS = {
-  fullName: "Имя Фамилия",
-  phone: "+996 555 123 456",
-  email: "name@mail.com",
-  city: "Бишкек",
-};
-
 export function withExamples(resume: Resume, activeSection?: string): ResumeWithExamples {
-  const profession = findProfession(resume.contacts.position);
+  const language = getSuggestionLanguage(resume.design.language);
+  const profession = findProfession(resume.contacts.position)[language];
+  const texts = EXAMPLE_TEXTS[language];
   const examples = new Set<string>();
   const result: Resume = { ...resume, contacts: { ...resume.contacts } };
 
@@ -40,16 +36,17 @@ export function withExamples(resume: Resume, activeSection?: string): ResumeWith
   if (isPending("contacts")) {
     const { contacts } = result;
     if (!contacts.fullName.trim()) {
-      contacts.fullName = EXAMPLE_CONTACTS.fullName;
+      contacts.fullName = texts.fullName;
       examples.add("name");
     }
     if (!contacts.position.trim()) {
-      contacts.position = "Желаемая должность";
+      contacts.position = texts.position;
       examples.add("position");
     }
+    const reach = { ...EXAMPLE_REACH, city: texts.city };
     for (const field of ["phone", "email", "city"] as const) {
       if (contacts[field].trim()) continue;
-      contacts[field] = EXAMPLE_CONTACTS[field];
+      contacts[field] = reach[field];
       examples.add(field);
     }
   }
@@ -65,9 +62,9 @@ export function withExamples(resume: Resume, activeSection?: string): ResumeWith
         result.experience = [
           {
             ...createExperience(),
-            position: resume.contacts.position.trim() || "Должность",
+            position: resume.contacts.position.trim() || texts.job,
             company: profession.workplace,
-            city: EXAMPLE_CONTACTS.city,
+            city: texts.city,
             start: "2022-03",
             isCurrent: true,
             description: profession.duties.slice(0, 4).join("\n"),
@@ -78,7 +75,7 @@ export function withExamples(resume: Resume, activeSection?: string): ResumeWith
         result.education = [
           {
             ...createEducation(),
-            institution: "Учебное заведение",
+            institution: texts.school,
             speciality: profession.speciality,
             start: "2016",
             end: "2020",
@@ -90,14 +87,14 @@ export function withExamples(resume: Resume, activeSection?: string): ResumeWith
         break;
       case "languages":
         result.languages = [
-          { ...createLanguage("Кыргызский"), level: "native" },
-          { ...createLanguage("Русский"), level: "fluent" },
+          { ...createLanguage(texts.languages.native), level: "native" },
+          { ...createLanguage(texts.languages.fluent), level: "fluent" },
         ];
         break;
       default:
         result.extras = result.extras.map((extra) =>
           extraSectionId(extra) === id
-            ? { ...extra, items: [{ ...createExtraItem(), title: "Название", period: "2025" }] }
+            ? { ...extra, items: [{ ...createExtraItem(), title: texts.entry, period: "2025" }] }
             : extra,
         );
     }

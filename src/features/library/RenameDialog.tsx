@@ -1,8 +1,10 @@
 import { useState, type FormEvent } from "react";
 import { getResumeTitle, resumeStore, type Resume } from "@/entities/resume";
 import { Button, Dialog, TextField } from "@/shared/ui";
+import { libraryText } from "./messages";
 
 export function RenameDialog({ resume, onClose }: { resume: Resume; onClose: () => void }) {
+  const t = libraryText();
   const [name, setName] = useState(getResumeTitle(resume));
 
   function save(event: FormEvent) {
@@ -12,19 +14,19 @@ export function RenameDialog({ resume, onClose }: { resume: Resume; onClose: () 
   }
 
   return (
-    <Dialog title="Название резюме" onClose={onClose}>
+    <Dialog title={t.nameDialog} onClose={onClose}>
       <form onSubmit={save}>
         <TextField
-          label="Название"
-          hint="Его видите только вы, в самом резюме его нет."
+          label={t.name}
+          hint={t.nameHint}
           autoFocus
           value={name}
           onChange={setName}
         />
         <div className="mt-5 flex justify-end gap-2">
-          <Button onClick={onClose}>Отмена</Button>
+          <Button onClick={onClose}>{t.cancel}</Button>
           <Button type="submit" variant="primary">
-            Сохранить
+            {t.save}
           </Button>
         </div>
       </form>

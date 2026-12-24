@@ -3,13 +3,16 @@ import {
   buildDocument,
   DocumentProvider,
   domRenderer,
+  PAGE_GAP,
+  paginate,
+  SHEET_HEIGHT,
+  SHEET_WIDTH,
   SheetStateProvider,
   TEMPLATES,
 } from "@/document";
 import type { Resume } from "@/entities/resume";
 import { useElementWidth } from "@/shared/lib/useElementWidth";
 import { withExamples } from "./examples";
-import { PAGE_GAP, paginate, SHEET_HEIGHT, SHEET_WIDTH } from "./paginate";
 
 interface SheetProps {
   resume: Resume;
@@ -49,7 +52,7 @@ export function Sheet({
   useLayoutEffect(() => {
     if (!isMeasured) return;
     const update = () => {
-      if (sheetRef.current) setPageCount(paginate(sheetRef.current, marginY));
+      if (sheetRef.current) setPageCount(paginate(sheetRef.current, marginY).pageCount);
     };
     update();
     // Шрифт листа мог догрузиться позже и изменить высоту строк.

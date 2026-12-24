@@ -1,8 +1,8 @@
 import clsx from "clsx";
 import type { LucideIcon } from "lucide-react";
-import type { ButtonHTMLAttributes } from "react";
+import type { ComponentProps } from "react";
 
-interface IconButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+interface IconButtonProps extends ComponentProps<"button"> {
   icon: LucideIcon;
   /** Название действия: его читает программа экранного доступа и видно в подсказке. */
   label: string;

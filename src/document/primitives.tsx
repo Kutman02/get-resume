@@ -18,17 +18,19 @@ export interface BoxStyle
   flexShrink?: number;
   flexBasis?: number;
   alignItems?: "flex-start" | "center" | "flex-end" | "stretch";
-  justifyContent?: "flex-start" | "space-between";
+  justifyContent?: "flex-start" | "center" | "space-between";
   rowGap?: number;
   columnGap?: number;
   width?: number;
   height?: number;
-  /** Отступ сверху у Box с keepTogether занят разбивкой на страницы, см. preview/paginate.ts. */
+  /** Отступ сверху у Box с keepTogether занят разбивкой на страницы, см. renderers/paginate.ts. */
   marginTop?: number;
   backgroundColor?: string;
   borderRadius?: number;
   borderBottomWidth?: number;
   borderBottomColor?: string;
+  borderLeftWidth?: number;
+  borderLeftColor?: string;
 }
 
 export interface TextStyle {
@@ -37,7 +39,7 @@ export interface TextStyle {
   lineHeight?: number;
   letterSpacing?: number;
   color?: string;
-  textAlign?: "left" | "right";
+  textAlign?: "left" | "center" | "right";
 }
 
 export interface BoxProps {

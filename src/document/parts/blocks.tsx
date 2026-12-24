@@ -11,6 +11,8 @@ export interface Block {
   key: string;
   gapBefore: number;
   node: ReactNode;
+  /** Даты записи, если шаблон ставит их в отдельную колонку. */
+  aside?: string;
 }
 
 export interface BlockOptions {
@@ -40,6 +42,7 @@ export function toBlocks(
         const head: Block = {
           key: entry.id,
           gapBefore: entryIndex === 0 ? 0 : theme.space(10),
+          aside: options.period === "aside" ? entry.period : undefined,
           node: (
             <>
               <EntryHead entry={entry} period={options.period} />

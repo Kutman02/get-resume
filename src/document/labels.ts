@@ -2,7 +2,12 @@ import type { DocumentLanguage, FixedSectionId, LanguageLevel } from "@/entities
 
 /** Слова, которые приложение само пишет на листе. Язык выбирается в «Оформлении». */
 interface DocumentLabels {
+  /** Название языка на нём самом. */
   name: string;
+  /** Метка языка для Word: по ней он проверяет правописание. */
+  locale: string;
+  /** Первое слово в имени файла. */
+  fileName: string;
   sections: Record<Exclude<FixedSectionId, "contacts">, string>;
   untilNow: string;
   levels: Record<LanguageLevel, string>;
@@ -11,6 +16,8 @@ interface DocumentLabels {
 export const DOCUMENT_LABELS: Record<DocumentLanguage, DocumentLabels> = {
   ru: {
     name: "Русский",
+    locale: "ru-RU",
+    fileName: "Резюме",
     sections: {
       summary: "О себе",
       experience: "Опыт работы",
@@ -29,6 +36,8 @@ export const DOCUMENT_LABELS: Record<DocumentLanguage, DocumentLabels> = {
   },
   ky: {
     name: "Кыргызча",
+    locale: "ky-KG",
+    fileName: "Резюме",
     sections: {
       summary: "Өзүм жөнүндө",
       experience: "Иш тажрыйбасы",
@@ -47,6 +56,8 @@ export const DOCUMENT_LABELS: Record<DocumentLanguage, DocumentLabels> = {
   },
   en: {
     name: "English",
+    locale: "en-US",
+    fileName: "Resume",
     sections: {
       summary: "Summary",
       experience: "Work experience",

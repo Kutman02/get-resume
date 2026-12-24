@@ -48,7 +48,7 @@ function MarginSection({ section }: { section: DocumentSection }) {
     <Box section={section.id}>
       <Box keepTogether style={{ flexDirection: "row", columnGap: GAP }}>
         <Box style={{ width: SIDE, flexShrink: 0 }}>
-          <Text style={{ fontWeight: 700, color: theme.accent, fontSize: theme.size(1.06) }}>
+          <Text style={{ fontWeight: 700, color: theme.accentText, fontSize: theme.size(1.06) }}>
             {section.title}
           </Text>
         </Box>

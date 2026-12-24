@@ -1,7 +1,8 @@
 import clsx from "clsx";
-import { ChevronDown, ChevronUp, Plus, Trash2 } from "lucide-react";
+import { ChevronDown, Plus, Trash2 } from "lucide-react";
 import { useState, type ReactNode } from "react";
-import { Button, IconButton } from "@/shared/ui";
+import { Button, IconButton, SortableList } from "@/shared/ui";
+import { editorText } from "../messages";
 import type { ListField } from "../useListField";
 
 interface ItemListProps<T extends { id: string }> {
@@ -27,8 +28,10 @@ export function ItemList<T extends { id: string }>({
   getSubtitle,
   renderForm,
 }: ItemListProps<T>) {
+  const t = editorText();
   const { items, add, change, move, remove } = field;
   const [openId, setOpenId] = useState<string | null>(items[0]?.id ?? null);
+  const labelOf = (item: T) => getTitle(item) || t.newItem;
 
   function addItem() {
     const item = createItem();
@@ -38,18 +41,26 @@ export function ItemList<T extends { id: string }>({
 
   return (
     <div>
-      {items.length === 0 && <p className="mb-4 text-muted">{emptyHint}</p>}
-      <ul className="space-y-2">
-        {items.map((item, index) => {
+      {items.length === 0 && <p className="mb-3 text-muted">{emptyHint}</p>}
+      <SortableList
+        items={items}
+        getId={(item) => item.id}
+        getLabel={labelOf}
+        onMove={move}
+        className="space-y-1.5"
+        itemClassName="rounded-lg border border-line"
+      >
+        {(item, handle) => {
           const isOpen = item.id === openId;
-          const title = getTitle(item) || "Новая запись";
+          const title = labelOf(item);
+          const subtitle = getSubtitle?.(item);
           return (
-            <li key={item.id} className="rounded-lg border border-line">
-              <div className="flex items-center gap-0.5 pr-1.5">
+            <>
+              <div className="flex items-center pr-1">
                 <button
                   type="button"
                   aria-expanded={isOpen}
-                  className="flex min-w-0 flex-1 items-center gap-2 rounded-lg px-3 py-2.5 text-left"
+                  className="flex min-w-0 flex-1 items-center gap-2 rounded-lg py-1.5 pr-2 pl-2.5 text-left pointer-coarse:py-2.5"
                   onClick={() => setOpenId(isOpen ? null : item.id)}
                 >
                   <ChevronDown
@@ -59,46 +70,29 @@ export function ItemList<T extends { id: string }>({
                   />
                   <span className="min-w-0">
                     <span className="block truncate font-medium">{title}</span>
-                    {!isOpen && getSubtitle?.(item) && (
-                      <span className="block truncate text-[13px] text-muted">
-                        {getSubtitle(item)}
-                      </span>
+                    {subtitle && (
+                      <span className="block truncate text-[13px] leading-4 text-muted">{subtitle}</span>
                     )}
                   </span>
                 </button>
-                {items.length > 1 && (
-                  <>
-                    <IconButton
-                      icon={ChevronUp}
-                      label={`Выше: ${title}`}
-                      disabled={index === 0}
-                      onClick={() => move(index, -1)}
-                    />
-                    <IconButton
-                      icon={ChevronDown}
-                      label={`Ниже: ${title}`}
-                      disabled={index === items.length - 1}
-                      onClick={() => move(index, 1)}
-                    />
-                  </>
-                )}
+                {handle}
                 <IconButton
                   icon={Trash2}
                   tone="danger"
-                  label={`Удалить: ${title}`}
-                  onClick={() => remove(index, removedMessage)}
+                  label={t.removeItem(title)}
+                  onClick={() => remove(items.indexOf(item), removedMessage)}
                 />
               </div>
               {isOpen && (
-                <div className="border-t border-line p-3">
+                <div className="border-t border-line px-2.5 pt-2 pb-3">
                   {renderForm(item, (patch) => change(item.id, patch))}
                 </div>
               )}
-            </li>
+            </>
           );
-        })}
-      </ul>
-      <Button className={clsx(items.length > 0 && "mt-3")} onClick={addItem}>
+        }}
+      </SortableList>
+      <Button className={clsx(items.length > 0 && "mt-2")} onClick={addItem}>
         <Plus size={16} aria-hidden />
         {addLabel}
       </Button>

@@ -1,4 +1,5 @@
 import { SuggestionChips, TextArea } from "@/shared/ui";
+import { sectionText } from "../sections/messages";
 
 interface DescriptionFieldProps {
   label: string;
@@ -19,22 +20,18 @@ export function DescriptionField({
 }: DescriptionFieldProps) {
   const unused = suggestions.filter((item) => !value.includes(item));
   return (
-    <div>
+    <div className="space-y-2">
       <TextArea
-        label={label}
-        hint="Каждая новая строка станет отдельным пунктом."
+        label={sectionText().eachLineIsPoint(label)}
         placeholder={placeholder}
         value={value}
         onChange={onChange}
       />
       {unused.length > 0 && (
-        <div className="mt-3">
-          <p className="mb-1.5 text-[13px] text-muted">Добавить готовую строку:</p>
-          <SuggestionChips
-            items={unused}
-            onPick={(item) => onChange(value.trim() ? `${value.trimEnd()}\n${item}` : item)}
-          />
-        </div>
+        <SuggestionChips
+          items={unused}
+          onPick={(item) => onChange(value.trim() ? `${value.trimEnd()}\n${item}` : item)}
+        />
       )}
     </div>
   );

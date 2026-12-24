@@ -17,7 +17,7 @@ export function Strict({ model }: { model: DocumentModel }) {
             {model.name}
           </Text>
           {model.position && (
-            <Text field="position" style={{ fontSize: theme.size(1.3), color: theme.accent }}>
+            <Text field="position" style={{ fontSize: theme.size(1.3), color: theme.accentText }}>
               {model.position}
             </Text>
           )}
@@ -53,7 +53,7 @@ export function Strict({ model }: { model: DocumentModel }) {
                 paddingBottom: theme.space(2),
               }}
             >
-              <Text style={{ fontSize: theme.size(1.18), fontWeight: 700, color: theme.accent }}>
+              <Text style={{ fontSize: theme.size(1.18), fontWeight: 700, color: theme.accentText }}>
                 {section.title}
               </Text>
             </Box>

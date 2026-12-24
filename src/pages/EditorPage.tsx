@@ -1,13 +1,23 @@
 import { Navigate, useParams } from "react-router-dom";
-import { getSectionIds, useResume, type SectionId } from "@/entities/resume";
-import { Editor, type EditorView } from "@/features/editor";
+import { getSectionIds, useResume } from "@/entities/resume";
+import { Editor, isTool, type EditorView } from "@/features/editor";
+import { getLanguage } from "@/shared/i18n";
 
 /** Адрес: /resume/<id>/<раздел>. Неизвестный раздел открывает контакты. */
 export function EditorPage() {
-  const { id, view = "" } = useParams();
+  const params = useParams();
+  const { id } = params;
+  const view = params.view as EditorView;
   const resume = useResume(id);
   if (!resume) return <Navigate to="/" replace />;
 
-  const isKnown = view === "design" || getSectionIds(resume).includes(view as SectionId);
-  return <Editor key={resume.id} resume={resume} view={isKnown ? (view as EditorView) : "contacts"} />;
+  const isKnown = isTool(view) || getSectionIds(resume).includes(view);
+  return (
+    <Editor
+      // Язык в ключе: его могли сменить в другой вкладке, а советы проверки уже посчитаны.
+      key={`${resume.id}-${getLanguage()}`}
+      resume={resume}
+      view={isKnown ? view : "contacts"}
+    />
+  );
 }

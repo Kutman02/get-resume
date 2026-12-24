@@ -2,6 +2,7 @@ import { nanoid } from "nanoid";
 import { resumeSchema } from "./schema";
 import type {
   ContactLink,
+  DocumentLanguage,
   EducationItem,
   ExperienceItem,
   ExtraItem,
@@ -12,9 +13,19 @@ import type {
 
 const newId = () => nanoid(8);
 
-/** Пустое резюме. Все значения по умолчанию берутся из схемы. */
-export function createResume(position = ""): Resume {
-  return resumeSchema.parse({ contacts: { position: position.trim() }, design: {} });
+/**
+ * Новое резюме. Все значения по умолчанию берутся из схемы.
+ * person: резюме, из которого взять имя, контакты и фото, чтобы не вводить их снова.
+ */
+export function createResume(
+  position = "",
+  language: DocumentLanguage = "ru",
+  person?: Resume,
+): Resume {
+  return resumeSchema.parse({
+    contacts: { ...person?.contacts, position: position.trim() },
+    design: { ...person?.design, language },
+  });
 }
 
 /** Копия с новым id: и для «Дублировать», и для загрузки из файла. */

@@ -1,5 +1,6 @@
 import { Component, type ErrorInfo, type ReactNode } from "react";
 import { Button } from "@/shared/ui";
+import { appText } from "./messages";
 
 /** Если что-то сломалось, человек видит понятное сообщение вместо белого экрана. */
 export class ErrorBoundary extends Component<{ children: ReactNode }, { hasError: boolean }> {
@@ -15,12 +16,13 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, { hasError
 
   render() {
     if (!this.state.hasError) return this.props.children;
+    const t = appText();
     return (
       <div className="flex h-dvh flex-col items-center justify-center gap-4 p-6 text-center">
-        <h1 className="text-xl font-semibold">Приложение остановилось из-за ошибки</h1>
-        <p className="text-muted">Резюме сохранены в браузере. Обновите страницу, чтобы продолжить.</p>
+        <h1 className="text-xl font-semibold">{t.crashed}</h1>
+        <p className="text-muted">{t.crashedHint}</p>
         <Button variant="primary" onClick={() => window.location.reload()}>
-          Обновить страницу
+          {t.reload}
         </Button>
       </div>
     );

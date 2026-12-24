@@ -1,14 +1,15 @@
 import type { Resume } from "@/entities/resume";
-import { insertAt, moveItem } from "@/shared/lib/arrays";
+import { moveItem, restoreAt } from "@/shared/lib/arrays";
 import { showToast } from "@/shared/ui";
 import { useEditor } from "./EditorContext";
+import { editorText } from "./messages";
 
 /** Действия со списком записей: опыт, образование, языки, свои разделы. */
 export interface ListField<T extends { id: string }> {
   items: T[];
   add: (item: T) => void;
   change: (id: string, patch: Partial<T>) => void;
-  move: (index: number, step: -1 | 1) => void;
+  move: (from: number, to: number) => void;
   /** Удаляет запись и предлагает её вернуть. */
   remove: (index: number, message: string) => void;
 }
@@ -31,7 +32,7 @@ export function useListField<T extends { id: string }>(
     add: (item) => edit((list) => [...list, item]),
     change: (id, patch) =>
       edit((list) => list.map((item) => (item.id === id ? { ...item, ...patch } : item))),
-    move: (index, step) => edit((list) => moveItem(list, index, step)),
+    move: (from, to) => edit((list) => moveItem(list, from, to)),
     remove(index, message) {
       const removed = items[index];
       if (!removed) return;
@@ -39,8 +40,8 @@ export function useListField<T extends { id: string }>(
       showToast({
         message,
         action: {
-          label: "Вернуть",
-          onClick: () => edit((list) => insertAt(list, index, removed)),
+          label: editorText().restore,
+          onClick: () => edit((list) => restoreAt(list, index, removed)),
         },
       });
     },

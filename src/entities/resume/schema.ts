@@ -61,15 +61,35 @@ export const extraSectionSchema = z.object({
   items: list(extraItemSchema),
 });
 
-export const TEMPLATE_IDS = ["strict", "margin", "sidebar", "banner"] as const;
-export const ACCENT_IDS = ["petrol", "navy", "forest", "burgundy", "rust", "graphite"] as const;
+export const TEMPLATE_IDS = [
+  "strict",
+  "classic",
+  "dense",
+  "margin",
+  "timeline",
+  "sidebar",
+  "rail",
+  "banner",
+] as const;
+export const ACCENT_IDS = [
+  "petrol",
+  "ocean",
+  "navy",
+  "violet",
+  "burgundy",
+  "rust",
+  "olive",
+  "forest",
+  "graphite",
+] as const;
 export const FONT_IDS = ["sans", "serif", "condensed"] as const;
 export const DENSITY_IDS = ["compact", "normal", "spacious"] as const;
-export const DOCUMENT_LANGUAGES = ["ru", "ky", "en"] as const;
+export const DOCUMENT_LANGUAGES = ["ky", "ru", "en"] as const;
 
 export const designSchema = z.object({
   template: z.enum(TEMPLATE_IDS).catch("strict"),
-  accent: z.enum(ACCENT_IDS).catch("petrol"),
+  /** Готовый цвет или свой в виде "#rrggbb". */
+  accent: z.union([z.enum(ACCENT_IDS), z.string().regex(/^#[\da-f]{6}$/i)]).catch("petrol"),
   font: z.enum(FONT_IDS).catch("sans"),
   density: z.enum(DENSITY_IDS).catch("normal"),
   language: z.enum(DOCUMENT_LANGUAGES).catch("ru"),
@@ -92,7 +112,7 @@ export const resumeSchema = z.object({
   name: text,
   createdAt: timestamp,
   updatedAt: timestamp,
-  contacts: contactsSchema,
+  contacts: contactsSchema.catch(() => contactsSchema.parse({})),
   summary: text,
   experience: list(experienceSchema),
   education: list(educationSchema),
@@ -103,5 +123,5 @@ export const resumeSchema = z.object({
   order: list(z.string()),
   /** Разделы, которые человек уже открывал. В них больше не показываем серый пример. */
   visited: list(z.string()),
-  design: designSchema,
+  design: designSchema.catch(() => designSchema.parse({})),
 });

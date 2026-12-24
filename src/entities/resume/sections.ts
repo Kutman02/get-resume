@@ -1,3 +1,4 @@
+import { resumeText } from "./messages";
 import type { ExtraSection, ExtraSectionId, FixedSectionId, Resume, SectionId } from "./types";
 
 /** Разделы под шапкой. Контакты всегда сверху, поэтому в порядке не участвуют. */
@@ -8,15 +9,6 @@ const BODY_SECTIONS: Exclude<FixedSectionId, "contacts">[] = [
   "skills",
   "languages",
 ];
-
-const SECTION_TITLES: Record<FixedSectionId, string> = {
-  contacts: "Контакты",
-  summary: "О себе",
-  experience: "Опыт работы",
-  education: "Образование",
-  skills: "Навыки",
-  languages: "Языки",
-};
 
 export const extraSectionId = (extra: Pick<ExtraSection, "id">): ExtraSectionId =>
   `extra:${extra.id}`;
@@ -39,8 +31,8 @@ export function getSectionIds(resume: Resume): SectionId[] {
 }
 
 export function getSectionTitle(resume: Resume, id: SectionId): string {
-  if (isExtraSectionId(id)) return findExtra(resume, id)?.title.trim() || "Свой раздел";
-  return SECTION_TITLES[id];
+  if (isExtraSectionId(id)) return findExtra(resume, id)?.title.trim() || resumeText().ownSection;
+  return resumeText().sections[id];
 }
 
 const hasText = (...values: string[]) => values.some((value) => value.trim() !== "");
@@ -84,15 +76,18 @@ export function getResumeTitle(resume: Resume): string {
     resume.name.trim() ||
     resume.contacts.position.trim() ||
     resume.contacts.fullName.trim() ||
-    "Без названия"
+    resumeText().untitled
   );
 }
 
-/** Без чего работодатель не сможет связаться с человеком. Слова отвечают на вопрос «укажите что?». */
-export function getMissingEssentials(resume: Resume): string[] {
+/** name: нет имени. reach: нет ни телефона, ни почты. */
+export type Essential = "name" | "reach";
+
+/** Без чего работодатель не сможет связаться с человеком. */
+export function getMissingEssentials(resume: Resume): Essential[] {
   const { fullName, phone, email } = resume.contacts;
-  const missing: string[] = [];
-  if (!hasText(fullName)) missing.push("имя");
-  if (!hasText(phone, email)) missing.push("телефон или почту");
+  const missing: Essential[] = [];
+  if (!hasText(fullName)) missing.push("name");
+  if (!hasText(phone, email)) missing.push("reach");
   return missing;
 }

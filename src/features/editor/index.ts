@@ -1,2 +1,2 @@
 export { Editor } from "./Editor";
-export type { EditorView } from "./EditorContext";
+export { isTool, type EditorView } from "./EditorContext";

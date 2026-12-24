@@ -2,21 +2,22 @@ import { Upload } from "lucide-react";
 import { useRef } from "react";
 import { Button, showToast } from "@/shared/ui";
 import { loadBackup } from "./backup";
+import { backupText } from "./messages";
 
 export function LoadBackupButton() {
+  const t = backupText();
   const inputRef = useRef<HTMLInputElement>(null);
 
   async function handleFile(file: File) {
     try {
-      const count = await loadBackup(file);
-      showToast({
-        message: count > 0 ? `Загружено резюме: ${count}` : "Все резюме из этого файла уже здесь",
-      });
+      const { resumes, vacancies } = await loadBackup(file);
+      const loaded = [
+        resumes > 0 && t.resumes(resumes),
+        vacancies > 0 && t.vacancies(vacancies),
+      ].filter(Boolean);
+      showToast({ message: loaded.length > 0 ? t.loaded(loaded.join(", ")) : t.nothingNew });
     } catch {
-      showToast({
-        tone: "error",
-        message: "Файл не подходит. Выберите копию, сохранённую в Get Resume (.json).",
-      });
+      showToast({ tone: "error", message: t.wrongFile });
     }
   }
 
@@ -24,7 +25,7 @@ export function LoadBackupButton() {
     <>
       <Button onClick={() => inputRef.current?.click()}>
         <Upload size={16} aria-hidden />
-        Загрузить копию
+        {t.load}
       </Button>
       <input
         ref={inputRef}

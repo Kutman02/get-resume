@@ -2,7 +2,8 @@ import { useTheme } from "../DocumentContext";
 import type { DocumentEntry } from "../model";
 import { Box, Text } from "../primitives";
 
-export type PeriodPlacement = "right" | "below";
+/** Где стоят даты: справа, под названием или в отдельной колонке (её рисует сам шаблон). */
+export type PeriodPlacement = "right" | "below" | "aside";
 
 /** Заголовок записи: должность, место и даты. */
 export function EntryHead({ entry, period }: { entry: DocumentEntry; period: PeriodPlacement }) {
@@ -15,7 +16,7 @@ export function EntryHead({ entry, period }: { entry: DocumentEntry; period: Per
         {entry.subtitle && <Text style={muted}>{entry.subtitle}</Text>}
         {period === "below" && entry.period && <Text style={muted}>{entry.period}</Text>}
         {entry.link && (
-          <Text href={entry.link.href} style={{ ...muted, color: theme.accent }}>
+          <Text href={entry.link.href} style={{ ...muted, color: theme.accentText }}>
             {entry.link.text}
           </Text>
         )}

@@ -26,7 +26,7 @@ export function Button({
     <button
       type={type}
       className={clsx(
-        "inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-lg px-3.5 font-medium whitespace-nowrap transition-colors pointer-coarse:h-11",
+        "inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-lg px-3 font-medium whitespace-nowrap transition-colors pointer-coarse:h-11",
         "disabled:cursor-default disabled:opacity-50",
         VARIANTS[variant],
         className,

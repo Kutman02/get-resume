@@ -1,21 +1,14 @@
 import { useState, type FormEvent } from "react";
 import { createExtraSection, extraSectionId } from "@/entities/resume";
+import { getSuggestionLanguage, SECTION_NAMES } from "@/features/suggestions";
 import { Button, Dialog, SuggestionChips, TextField } from "@/shared/ui";
 import { useEditor } from "../EditorContext";
-
-const POPULAR_SECTIONS = [
-  "Проекты",
-  "Курсы и сертификаты",
-  "Достижения",
-  "Водительские права",
-  "Волонтёрство",
-  "Рекомендации",
-  "Публикации",
-  "Интересы",
-];
+import { editorText } from "../messages";
 
 export function AddSectionDialog({ onClose }: { onClose: () => void }) {
-  const { update, open } = useEditor();
+  const t = editorText();
+  const { resume, update, open } = useEditor();
+  const language = getSuggestionLanguage(resume.design.language);
   const [title, setTitle] = useState("");
 
   function add(name: string) {
@@ -31,17 +24,17 @@ export function AddSectionDialog({ onClose }: { onClose: () => void }) {
   }
 
   return (
-    <Dialog title="Какой раздел добавить?" onClose={onClose}>
-      <SuggestionChips items={POPULAR_SECTIONS} onPick={add} />
+    <Dialog title={t.addSectionTitle} onClose={onClose}>
+      <SuggestionChips items={SECTION_NAMES.map((name) => name[language])} onPick={add} />
       <form className="mt-5 flex items-end gap-2" onSubmit={submit}>
         <TextField
-          label="Или своё название"
+          label={t.ownSectionName}
           className="flex-1"
           value={title}
           onChange={setTitle}
         />
-        <Button type="submit" variant="primary" className="h-10" disabled={!title.trim()}>
-          Добавить
+        <Button type="submit" variant="primary" className="h-9 pointer-coarse:h-11" disabled={!title.trim()}>
+          {t.add}
         </Button>
       </form>
     </Dialog>

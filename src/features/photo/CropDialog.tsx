@@ -2,6 +2,7 @@ import { useState } from "react";
 import Cropper, { type Area } from "react-easy-crop";
 import { Button, Dialog, showToast } from "@/shared/ui";
 import { cropPhoto } from "./cropPhoto";
+import { photoText } from "./messages";
 
 interface CropDialogProps {
   source: string;
@@ -10,6 +11,7 @@ interface CropDialogProps {
 }
 
 export default function CropDialog({ source, onSave, onClose }: CropDialogProps) {
+  const t = photoText();
   const [crop, setCrop] = useState({ x: 0, y: 0 });
   const [zoom, setZoom] = useState(1);
   const [area, setArea] = useState<Area | null>(null);
@@ -19,13 +21,13 @@ export default function CropDialog({ source, onSave, onClose }: CropDialogProps)
     try {
       onSave(await cropPhoto(source, area));
     } catch {
-      showToast({ tone: "error", message: "Фото не обработалось. Попробуйте файл JPG или PNG." });
+      showToast({ tone: "error", message: t.failed });
       onClose();
     }
   }
 
   return (
-    <Dialog title="Выберите, что будет видно" onClose={onClose}>
+    <Dialog title={t.cropTitle} onClose={onClose}>
       <div className="relative h-72 overflow-hidden rounded-lg bg-frame">
         <Cropper
           image={source}
@@ -38,7 +40,7 @@ export default function CropDialog({ source, onSave, onClose }: CropDialogProps)
         />
       </div>
       <label className="mt-4 flex items-center gap-3">
-        <span className="font-medium">Размер</span>
+        <span className="font-medium">{t.size}</span>
         <input
           type="range"
           min={1}
@@ -50,9 +52,9 @@ export default function CropDialog({ source, onSave, onClose }: CropDialogProps)
         />
       </label>
       <div className="mt-5 flex justify-end gap-2">
-        <Button onClick={onClose}>Отмена</Button>
+        <Button onClick={onClose}>{t.cancel}</Button>
         <Button variant="primary" disabled={!area} onClick={() => void save()}>
-          Поставить фото
+          {t.save}
         </Button>
       </div>
     </Dialog>

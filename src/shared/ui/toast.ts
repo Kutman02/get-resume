@@ -6,7 +6,13 @@ export interface Toast {
   action?: { label: string; onClick: () => void };
 }
 
-const VISIBLE_MS = 7000;
+/** Короткое сообщение быстро уходит, длинное успевают прочитать, а кнопку (например «Вернуть») нажать. */
+const MIN_VISIBLE_MS = 3500;
+const MS_PER_LETTER = 75;
+const VISIBLE_WITH_ACTION_MS = 8000;
+
+const getVisibleMs = ({ message, action }: Toast) =>
+  action ? VISIBLE_WITH_ACTION_MS : Math.max(MIN_VISIBLE_MS, message.length * MS_PER_LETTER);
 
 let current: Toast | null = null;
 let timer: number | undefined;
@@ -16,7 +22,7 @@ const listeners = new Set<() => void>();
 function set(toast: Toast | null) {
   window.clearTimeout(timer);
   current = toast;
-  if (toast) timer = window.setTimeout(() => set(null), VISIBLE_MS);
+  if (toast) timer = window.setTimeout(() => set(null), getVisibleMs(toast));
   listeners.forEach((listener) => listener());
 }
 

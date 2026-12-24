@@ -1,19 +1,14 @@
-import { ArrowLeft } from "lucide-react";
-import { Link } from "react-router-dom";
 import { StartScreen } from "@/features/start";
-import { AppBar } from "@/shared/ui";
+import { AppBar, LanguageSwitch } from "@/shared/ui";
+import { BackLink } from "./BackLink";
+import { pagesText } from "./messages";
 
 export function NewResumePage() {
   return (
     <>
       <AppBar>
-        <Link
-          to="/"
-          className="-ml-1 inline-flex h-9 items-center gap-2 rounded-lg px-2 font-medium hover:bg-frame-raised pointer-coarse:h-11"
-        >
-          <ArrowLeft size={20} aria-hidden />
-          Мои резюме
-        </Link>
+        <BackLink to="/" label={pagesText().myResumes} />
+        <LanguageSwitch />
       </AppBar>
       <StartScreen />
     </>

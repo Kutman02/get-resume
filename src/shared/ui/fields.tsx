@@ -2,53 +2,15 @@ import clsx from "clsx";
 import {
   useId,
   type InputHTMLAttributes,
-  type ReactNode,
   type SelectHTMLAttributes,
   type TextareaHTMLAttributes,
 } from "react";
+import { FieldFrame, type FieldProps } from "./FieldFrame";
+import { controlClass, controlHeight, noteId } from "./fieldStyles";
 
-/** Общий вид полей. На телефоне текст 16px: иначе iPhone приближает страницу при вводе. */
-export const controlClass =
-  "w-full rounded-lg border border-line bg-field px-3 text-base text-ink transition-colors placeholder:text-muted/70 hover:border-muted/60 focus:border-primary focus:bg-panel focus:outline-2 focus:outline-offset-0 focus:outline-primary/25 md:text-sm";
-
-interface FieldProps {
-  label: string;
-  /** Подсказка под полем. */
-  hint?: ReactNode;
-  /** Замечание. Ввод оно не блокирует. */
-  warning?: string;
-}
-
-interface FieldFrameProps extends FieldProps {
-  id: string;
-  className?: string;
-  children: ReactNode;
-}
-
-const describedBy = (id: string, { hint, warning }: FieldProps) =>
-  hint || warning ? `${id}-note` : undefined;
-
-function FieldFrame({ id, label, hint, warning, className, children }: FieldFrameProps) {
-  return (
-    <div className={clsx("min-w-0", className)}>
-      <label htmlFor={id} className="mb-1 block font-medium">
-        {label}
-      </label>
-      {children}
-      {(warning || hint) && (
-        <p
-          id={`${id}-note`}
-          className={clsx("mt-1 text-[13px]", warning ? "text-danger" : "text-muted")}
-        >
-          {warning ?? hint}
-        </p>
-      )}
-    </div>
-  );
-}
-
-type TextFieldProps = FieldProps &
-  Omit<InputHTMLAttributes<HTMLInputElement>, "onChange" | "value"> & {
+/** Поле сообщает новое значение, а не событие браузера. */
+type ValueProps<Attributes> = FieldProps &
+  Omit<Attributes, "onChange" | "value"> & {
     value: string;
     onChange: (value: string) => void;
   };
@@ -60,15 +22,15 @@ export function TextField({
   className,
   onChange,
   ...props
-}: TextFieldProps) {
+}: ValueProps<InputHTMLAttributes<HTMLInputElement>>) {
   const id = useId();
   return (
     <FieldFrame {...{ id, label, hint, warning, className }}>
       <input
         id={id}
         type="text"
-        aria-describedby={describedBy(id, { label, hint, warning })}
-        className={clsx(controlClass, "h-10 pointer-coarse:h-11")}
+        aria-describedby={hint || warning ? noteId(id) : undefined}
+        className={clsx(controlClass, controlHeight)}
         onChange={(event) => onChange(event.target.value)}
         {...props}
       />
@@ -76,33 +38,28 @@ export function TextField({
   );
 }
 
-type TextAreaProps = FieldProps &
-  Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, "onChange" | "value"> & {
-    value: string;
-    onChange: (value: string) => void;
-  };
-
-export function TextArea({ label, hint, warning, className, onChange, ...props }: TextAreaProps) {
+export function TextArea({
+  label,
+  hint,
+  warning,
+  className,
+  onChange,
+  ...props
+}: ValueProps<TextareaHTMLAttributes<HTMLTextAreaElement>>) {
   const id = useId();
   return (
     <FieldFrame {...{ id, label, hint, warning, className }}>
       <textarea
         id={id}
-        rows={5}
-        aria-describedby={describedBy(id, { label, hint, warning })}
-        className={clsx(controlClass, "field-sizing-content max-h-96 min-h-28 resize-y py-2")}
+        rows={4}
+        aria-describedby={hint || warning ? noteId(id) : undefined}
+        className={clsx(controlClass, "field-sizing-content max-h-[60dvh] min-h-24 resize-y py-2")}
         onChange={(event) => onChange(event.target.value)}
         {...props}
       />
     </FieldFrame>
   );
 }
-
-type SelectFieldProps = FieldProps &
-  Omit<SelectHTMLAttributes<HTMLSelectElement>, "onChange" | "value"> & {
-    value: string;
-    onChange: (value: string) => void;
-  };
 
 export function SelectField({
   label,
@@ -112,14 +69,14 @@ export function SelectField({
   onChange,
   children,
   ...props
-}: SelectFieldProps) {
+}: ValueProps<SelectHTMLAttributes<HTMLSelectElement>>) {
   const id = useId();
   return (
     <FieldFrame {...{ id, label, hint, warning, className }}>
       <select
         id={id}
-        aria-describedby={describedBy(id, { label, hint, warning })}
-        className={clsx(controlClass, "h-10 pr-8 pointer-coarse:h-11")}
+        aria-describedby={hint || warning ? noteId(id) : undefined}
+        className={clsx(controlClass, controlHeight, "pr-8")}
         onChange={(event) => onChange(event.target.value)}
         {...props}
       >
@@ -137,10 +94,10 @@ interface CheckboxProps {
 
 export function Checkbox({ label, checked, onChange }: CheckboxProps) {
   return (
-    <label className="flex w-fit cursor-pointer items-center gap-2 py-1">
+    <label className="flex w-fit cursor-pointer items-center gap-2 py-0.5 pointer-coarse:py-2.5">
       <input
         type="checkbox"
-        className="size-4 accent-primary"
+        className="size-4 shrink-0 accent-primary"
         checked={checked}
         onChange={(event) => onChange(event.target.checked)}
       />

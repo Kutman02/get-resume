@@ -2,6 +2,8 @@
 export * from "./factory";
 export * from "./hooks";
 export * from "./sections";
+export * from "./seniority";
+export * from "./skills";
 export {
   ACCENT_IDS,
   DENSITY_IDS,
@@ -10,7 +12,5 @@ export {
   LANGUAGE_LEVELS,
   TEMPLATE_IDS,
 } from "./schema";
-export { parseResume } from "./storage";
-export { resumeStore } from "./store";
-export type { SaveStatus } from "./store";
+export { parseResume, resumeStore } from "./store";
 export type * from "./types";

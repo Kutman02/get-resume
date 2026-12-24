@@ -7,6 +7,7 @@ import {
   findExtra,
   getBodyOrder,
   isExtraSectionId,
+  type DocumentLanguage,
   type Resume,
   type SectionId,
 } from "@/entities/resume";
@@ -42,6 +43,7 @@ export interface DocumentContact {
 }
 
 export interface DocumentModel {
+  language: DocumentLanguage;
   name: string;
   position: string;
   photo: string | null;
@@ -152,6 +154,7 @@ function buildSectionTitle(resume: Resume, id: SectionId): string {
 
 export function buildDocument(resume: Resume): DocumentModel {
   return {
+    language: resume.design.language,
     name: resume.contacts.fullName.trim(),
     position: resume.contacts.position.trim(),
     photo: resume.contacts.photo,

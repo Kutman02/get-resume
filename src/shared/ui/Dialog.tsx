@@ -1,6 +1,7 @@
 import { X } from "lucide-react";
 import { useCallback, useState, type ReactNode } from "react";
 import { IconButton } from "./IconButton";
+import { uiText } from "./messages";
 
 interface DialogProps {
   title: string;
@@ -37,7 +38,7 @@ export function Dialog({ title, onClose, children }: DialogProps) {
       <div className="p-5">
         <div className="mb-3 flex items-start justify-between gap-3">
           <h2 className="text-lg leading-6 font-semibold">{title}</h2>
-          <IconButton icon={X} label="Закрыть" className="-mt-1 -mr-1.5" onClick={onClose} />
+          <IconButton icon={X} label={uiText().close} className="-mt-1 -mr-1.5" onClick={onClose} />
         </div>
         {isShown && children}
       </div>

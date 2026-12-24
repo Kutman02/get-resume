@@ -9,7 +9,7 @@ const PADDING_X = 44;
 /** Шапка: имя и контакты на цветной полосе, навыки плашками. */
 export function Banner({ model }: { model: DocumentModel }) {
   const theme = useTheme();
-  const onAccent = { color: "#ffffff" };
+  const onAccent = { color: theme.onAccent };
   return (
     <Box style={{ rowGap: theme.space(16) }}>
       <Box
@@ -68,7 +68,7 @@ export function Banner({ model }: { model: DocumentModel }) {
             section={section}
             options={{ tags: "chips", period: "right" }}
             heading={
-              <Text style={{ fontSize: theme.size(1.25), fontWeight: 700, color: theme.accent }}>
+              <Text style={{ fontSize: theme.size(1.25), fontWeight: 700, color: theme.accentText }}>
                 {section.title}
               </Text>
             }

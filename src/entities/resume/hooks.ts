@@ -10,3 +10,10 @@ export const useResume = (id: string | undefined): Resume | undefined =>
 
 export const useSaveStatus = () =>
   useSyncExternalStore(resumeStore.subscribe, resumeStore.getStatus);
+
+/** Можно ли сейчас отменить или вернуть действие. */
+export function useUndoState(id: string) {
+  const canUndo = useSyncExternalStore(resumeStore.subscribe, () => resumeStore.canUndo(id));
+  const canRedo = useSyncExternalStore(resumeStore.subscribe, () => resumeStore.canRedo(id));
+  return { canUndo, canRedo };
+}

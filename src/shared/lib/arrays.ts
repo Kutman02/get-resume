@@ -1,12 +1,10 @@
-/** Меняет элемент местами с соседом. За край списка не выходит. */
-export function moveItem<T>(items: T[], index: number, step: -1 | 1): T[] {
-  const target = index + step;
-  const moved = items[index];
-  const neighbour = items[target];
-  if (moved === undefined || neighbour === undefined) return items;
-  return items.with(index, neighbour).with(target, moved);
+/** Переносит элемент на новое место. */
+export function moveItem<T>(items: T[], from: number, to: number): T[] {
+  const moved = items[from];
+  if (moved === undefined || from === to) return items;
+  return items.toSpliced(from, 1).toSpliced(to, 0, moved);
 }
 
-/** Возвращает удалённый элемент на прежнее место. */
-export const insertAt = <T>(items: T[], index: number, item: T): T[] =>
-  items.toSpliced(index, 0, item);
+/** Возвращает удалённую запись на прежнее место. Если она уже вернулась, ничего не меняет. */
+export const restoreAt = <T extends { id: string }>(items: T[], index: number, item: T): T[] =>
+  items.some(({ id }) => id === item.id) ? items : items.toSpliced(index, 0, item);
